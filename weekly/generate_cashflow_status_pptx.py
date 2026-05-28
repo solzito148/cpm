@@ -48,6 +48,7 @@ STATUS_COLORS = {
     "In Progress": BLUE,
     "In analysis": CYAN,
     "To Do": GRAY,
+    "To test": BLUE,
     "Testing": PURPLE,
 }
 
@@ -491,110 +492,598 @@ STATUS_BG = {
 }
 DEPLOY_BG = RGBColor(0xC6, 0xEF, 0xCE)
 
-MILESTONE_COLS = [
-    ("Type", Inches(0.52)),
-    ("RITM / INC", Inches(1.08)),
-    ("ID", Inches(0.32)),
-    ("JIRA", Inches(0.52)),
-    ("Task name", Inches(3.55)),
-    ("Status", Inches(1.02)),
-    ("Assigned", Inches(0.78)),
-    ("Requestor", Inches(0.78)),
-    ("P", Inches(0.26)),
-    ("Due", Inches(0.48)),
-    ("Initial", Inches(0.48)),
-    ("Deploy", Inches(0.48)),
-    ("CHG", Inches(0.88)),
+TYPE_COLORS = {
+    "BreakFix": BLUE,
+    "Enhancement": PURPLE,
+    "Bug": ORANGE,
+}
+TYPE_BG = {
+    "BreakFix": RGBColor(0xE3, 0xF2, 0xFD),
+    "Enhancement": RGBColor(0xF3, 0xE5, 0xF5),
+    "Bug": RGBColor(0xFF, 0xF3, 0xE0),
+}
+
+
+def milestone_tasks(tasks: list[dict]) -> list[dict]:
+    selected = [t for t in tasks if t["code"] in FORTY_FIVE_DAY_CODES]
+    selected.sort(key=lambda t: sci_sort_key(t["code"]))
+    return selected
+
+
+WHATS_NEXT_CODES = frozenset({"SCI-11", "SCI-14", "SCI-15", "SCI-24", "SCI-25"})
+
+WHATS_NEXT_ITEMS = [
+    {
+        "type": "Enhancement",
+        "code": "SCI-11",
+        "name": "Attachment Report external share (SAP - Sharepoint link share)",
+        "status": "To Do",
+        "assigned": "TBD",
+        "requestor": "Jenn / Julia",
+    },
+    {
+        "type": "Enhancement",
+        "code": "SCI-14",
+        "name": "Check WBS_ID in Procurement FC internal table",
+        "status": "To Do",
+        "assigned": "Evelyn Rocha",
+        "requestor": "Alec Bone",
+    },
+    {
+        "type": "Enhancement",
+        "code": "SCI-15",
+        "name": "Review consistency between PROJNR and WBS in internal table",
+        "status": "To Do",
+        "assigned": "Evelyn Rocha",
+        "requestor": "Alec Bone",
+    },
+    {
+        "type": "Enhancement",
+        "code": "SCI-24",
+        "name": "New logic for assigning automatically the provisional record for PO + Additional Field (Remaining Amount)",
+        "status": "To Do",
+        "assigned": "Camilo Amaury",
+        "requestor": "Jenn / Julia",
+    },
+    {
+        "type": "Bug",
+        "code": "SCI-25",
+        "name": "Amounts in Procurement Forecasting must have 2 decimas and thousands separators",
+        "status": "To test",
+        "assigned": "Camilo Amaury",
+        "requestor": "Carlos Olivencia",
+    },
+]
+
+NEXT_CARD_BG = RGBColor(0xFF, 0xF9, 0xC4)
+NEXT_STATUS_BG = {
+    "To Do": RGBColor(0xFF, 0xEB, 0x3B),
+    "To test": RGBColor(0xBB, 0xDE, 0xFB),
+}
+
+
+def whats_next_tasks(tasks: list[dict]) -> list[dict]:
+    by_code = {t["code"]: t for t in tasks if t["code"] in WHATS_NEXT_CODES}
+    result: list[dict] = []
+    for item in WHATS_NEXT_ITEMS:
+        base = dict(item)
+        excel = by_code.get(item["code"])
+        if excel:
+            for key in ("priority", "due", "deployment", "change_request", "details"):
+                if excel.get(key):
+                    base[key] = excel[key]
+        result.append(base)
+    return result
+
+
+def add_section_banner(slide, x, y, width, label, fill_color, text_color=WHITE) -> None:
+    add_rounded_rect(slide, x, y, width, Inches(0.34), fill_color)
+    add_text_box(slide, x + Inches(0.18), y + Inches(0.05), width - Inches(0.36), Inches(0.26), label, 11, True, text_color)
+
+
+STATUS_SHORT = {
+    "Done": "Done",
+    "Ready to move to RPC": "Ready RPC",
+}
+
+
+def add_work_row(slide, x, y, width, task: dict, *, featured: bool = False) -> Inches:
+    row_h = Inches(0.88) if featured else Inches(0.7)
+    accent = TYPE_COLORS.get(task["type"], SLATE)
+    row_bg = STATUS_BG.get(task["status"], WHITE)
+
+    add_rect(slide, x, y, width, row_h, row_bg)
+    add_rect(slide, x, y, Inches(0.07), row_h, accent)
+
+    type_w = Inches(1.02)
+    add_rounded_rect(
+        slide,
+        x + Inches(0.12),
+        y + Inches(0.16),
+        type_w,
+        Inches(0.38),
+        TYPE_BG.get(task["type"], BG_LIGHT),
+    )
+    add_text_box(
+        slide,
+        x + Inches(0.12),
+        y + Inches(0.2),
+        type_w,
+        Inches(0.32),
+        task["type"],
+        9,
+        True,
+        accent,
+        PP_ALIGN.CENTER,
+    )
+
+    code_x = x + Inches(1.24)
+    add_text_box(slide, code_x, y + Inches(0.18), Inches(0.78), Inches(0.36), task["code"], 11, True, CYAN)
+
+    title_x = x + Inches(2.08)
+    if task["priority"] == "1":
+        add_rounded_rect(slide, x + Inches(1.98), y + Inches(0.18), Inches(0.36), Inches(0.36), RED)
+        add_text_box(
+            slide,
+            x + Inches(1.98),
+            y + Inches(0.18),
+            Inches(0.36),
+            Inches(0.36),
+            "P1",
+            8,
+            True,
+            WHITE,
+            PP_ALIGN.CENTER,
+        )
+        title_x = x + Inches(2.42)
+
+    deploy = task["deployment"] if task["deployment"] not in ("TBD", "-", "") else ""
+    chg = task["change_request"] if task["change_request"] not in ("-", "") else ""
+    right_w = Inches(1.35)
+    title_w = width - (title_x - x) - right_w - Inches(0.12)
+
+    title_size = 12 if featured else 10
+    title_limit = 145 if featured else 72
+    add_text_box(
+        slide,
+        title_x,
+        y + Inches(0.14),
+        title_w,
+        row_h - Inches(0.22),
+        truncate_words(task["name"], title_limit),
+        title_size,
+        True,
+        TEXT_PRI,
+    )
+
+    right_x = x + width - right_w - Inches(0.08)
+    status_label = STATUS_SHORT.get(task["status"], task["status"])
+    status_color = STATUS_COLORS.get(task["status"], TEXT_PRI)
+    add_text_box(
+        slide,
+        right_x,
+        y + Inches(0.12),
+        right_w,
+        Inches(0.24),
+        status_label,
+        9,
+        True,
+        status_color,
+        PP_ALIGN.RIGHT,
+    )
+    deploy_line = deploy or "—"
+    if chg:
+        deploy_line = f"{deploy_line}\n{chg}" if deploy else chg
+    add_text_box(
+        slide,
+        right_x,
+        y + Inches(0.36),
+        right_w,
+        Inches(0.38),
+        deploy_line,
+        8,
+        True,
+        GREEN if deploy else TEXT_SEC,
+        PP_ALIGN.RIGHT,
+    )
+
+    return row_h + Inches(0.06)
+
+
+def add_type_legend(slide, x, y) -> None:
+    items = [("BreakFix", BLUE), ("Enhancement", PURPLE), ("Bug", ORANGE)]
+    cursor = x
+    for label, color in items:
+        add_rect(slide, cursor, y + Inches(0.06), Inches(0.14), Inches(0.14), color)
+        add_text_box(slide, cursor + Inches(0.2), y, Inches(1.05), Inches(0.24), label, 9, False, TEXT_SEC)
+        cursor += Inches(1.35)
+
+
+def create_forty_five_days_slide(slide, tasks: list[dict]) -> None:
+    add_bg(slide, BG_LIGHT)
+    add_rect(slide, Inches(0), Inches(0), Inches(0.1), SLIDE_H, GREEN)
+
+    hero_h = Inches(1.05)
+    add_rect(slide, Inches(0), Inches(0), SLIDE_W, hero_h, NAVY)
+    add_rect(slide, Inches(0), hero_h - Inches(0.08), SLIDE_W, Inches(0.08), GREEN)
+    add_oval(slide, Inches(11.15), Inches(-0.4), Inches(3.4), Inches(3.4), RGBColor(0x25, 0x3A, 0x5C), 35000)
+
+    add_text_box(
+        slide,
+        Inches(0.55),
+        Inches(0.12),
+        Inches(9.5),
+        Inches(0.5),
+        "WHAT WE DID IN 45 DAYS",
+        28,
+        True,
+        WHITE,
+    )
+    n_done = sum(1 for t in tasks if t["status"] == "Done")
+    n_ready = sum(1 for t in tasks if t["status"] == "Ready to move to RPC")
+    add_text_box(
+        slide,
+        Inches(0.55),
+        Inches(0.58),
+        Inches(9.2),
+        Inches(0.34),
+        f"{len(tasks)} deliverables · {n_done} completed · {n_ready} ready for RPC · target 02-Jun · CHG1026240",
+        11,
+        False,
+        CYAN,
+    )
+    add_text_box(
+        slide,
+        Inches(10.85),
+        Inches(0.32),
+        Inches(2.1),
+        Inches(0.4),
+        "Cashflow Project",
+        13,
+        True,
+        WHITE,
+        PP_ALIGN.RIGHT,
+    )
+
+    done_tasks = [t for t in tasks if t["status"] == "Done"]
+    ready_tasks = [t for t in tasks if t["status"] == "Ready to move to RPC"]
+
+    y = Inches(1.1)
+    if done_tasks:
+        add_section_banner(slide, CONTENT_LEFT, y, CONTENT_WIDTH, "✓  COMPLETED IN 45 DAYS", GREEN)
+        y += Inches(0.38)
+        for task in done_tasks:
+            y += add_work_row(slide, CONTENT_LEFT, y, CONTENT_WIDTH, task, featured=True)
+
+    if ready_tasks:
+        add_section_banner(
+            slide,
+            CONTENT_LEFT,
+            y,
+            CONTENT_WIDTH,
+            "→  READY TO MOVE TO RPC  ·  02-JUN  ·  CHG1026240",
+            PURPLE,
+        )
+        y += Inches(0.38)
+
+        col_gap = Inches(0.22)
+        col_w = (CONTENT_WIDTH - col_gap) / 2
+        left_x = CONTENT_LEFT
+        right_x = CONTENT_LEFT + col_w + col_gap
+        mid = (len(ready_tasks) + 1) // 2
+        left_tasks = ready_tasks[:mid]
+        right_tasks = ready_tasks[mid:]
+
+        left_y = y
+        for task in left_tasks:
+            left_y += add_work_row(slide, left_x, left_y, col_w, task)
+
+        right_y = y
+        for task in right_tasks:
+            right_y += add_work_row(slide, right_x, right_y, col_w, task)
+
+    add_type_legend(slide, CONTENT_LEFT, Inches(6.88))
+    add_aes_logo(slide, left=Inches(9.15), top=Inches(6.52), width=Inches(2.75))
+
+
+def add_next_task_card(slide, x, y, width, task: dict) -> Inches:
+    name_len = len(clean(task["name"]))
+    card_h = Inches(1.18) if name_len > 65 else Inches(1.02)
+    gap = Inches(0.08)
+    accent = TYPE_COLORS.get(task["type"], SLATE)
+
+    add_rect(slide, x, y, width, card_h, WHITE)
+    add_rect(slide, x + Inches(0.02), y + Inches(0.02), width - Inches(0.04), card_h - Inches(0.04), NEXT_CARD_BG)
+    add_rect(slide, x, y, Inches(0.09), card_h, accent)
+
+    pill_w = Inches(1.15)
+    add_rounded_rect(
+        slide,
+        x + Inches(0.16),
+        y + Inches(0.14),
+        pill_w,
+        Inches(0.32),
+        TYPE_BG.get(task["type"], WHITE),
+    )
+    add_text_box(
+        slide,
+        x + Inches(0.16),
+        y + Inches(0.16),
+        pill_w,
+        Inches(0.28),
+        task["type"],
+        8,
+        True,
+        accent,
+        PP_ALIGN.CENTER,
+    )
+
+    add_text_box(
+        slide,
+        x + Inches(1.38),
+        y + Inches(0.14),
+        Inches(0.85),
+        Inches(0.32),
+        task["code"],
+        12,
+        True,
+        CYAN,
+    )
+
+    status = task["status"]
+    badge_w = Inches(0.98)
+    badge_x = x + width - badge_w - Inches(0.14)
+    add_rounded_rect(slide, badge_x, y + Inches(0.12), badge_w, Inches(0.34), NEXT_STATUS_BG.get(status, NEXT_CARD_BG))
+    add_text_box(
+        slide,
+        badge_x,
+        y + Inches(0.14),
+        badge_w,
+        Inches(0.3),
+        status,
+        9,
+        True,
+        STATUS_COLORS.get(status, TEXT_PRI),
+        PP_ALIGN.CENTER,
+    )
+
+    title_limit = 120 if name_len > 65 else 95
+    add_text_box(
+        slide,
+        x + Inches(0.16),
+        y + Inches(0.5),
+        width - Inches(0.32),
+        card_h - Inches(0.72),
+        truncate_words(task["name"], title_limit),
+        11,
+        True,
+        TEXT_PRI,
+    )
+
+    meta = f"Assigned: {task['assigned']}  ·  Requestor: {task['requestor']}"
+    add_text_box(
+        slide,
+        x + Inches(0.16),
+        y + card_h - Inches(0.28),
+        width - Inches(0.32),
+        Inches(0.22),
+        meta,
+        9,
+        False,
+        TEXT_SEC,
+    )
+
+    return card_h + gap
+
+
+def create_whats_next_slide(slide, tasks: list[dict]) -> None:
+    add_bg(slide, BG_LIGHT)
+    add_header_bar(slide)
+    set_header_title(slide, "WHAT'S NEXT")
+
+    add_text_box(
+        slide,
+        CONTENT_LEFT,
+        Inches(1.05),
+        CONTENT_WIDTH,
+        Inches(0.35),
+        "The project team will continue working on:",
+        14,
+        True,
+        NAVY,
+    )
+
+    y = Inches(1.45)
+    for task in whats_next_tasks(tasks):
+        y += add_next_task_card(slide, CONTENT_LEFT, y, CONTENT_WIDTH, task)
+
+    add_type_legend(slide, CONTENT_LEFT, Inches(6.95))
+    add_aes_logo(slide, left=Inches(9.15), top=Inches(6.52), width=Inches(2.75))
+
+
+AES_SUPPORT_CODES = frozenset({"SCI-05", "SCI-08", "SCI-10", "SCI-12", "SCI-19", "SCI-21", "SCI-23"})
+
+AES_SUPPORT_ITEMS = [
+    {
+        "type": "Enhacement",
+        "ritm": "Without RITM",
+        "id": "",
+        "code": "SCI-05",
+        "name": "Implementation to Reports views",
+        "status": "To Do",
+    },
+    {
+        "type": "Enhacement",
+        "ritm": "Without RITM",
+        "id": "455",
+        "code": "SCI-08",
+        "name": "Default PO Owner filtering and limitation of records displayed",
+        "status": "To Do",
+    },
+    {
+        "type": "Enhacement",
+        "ritm": "Without RITM",
+        "id": "456",
+        "code": "SCI-10",
+        "name": "Adjustments to the Procurement Forecasting Massive app (remaining payments)",
+        "status": "In Progress",
+    },
+    {
+        "type": "Enhacement",
+        "ritm": "Without RITM",
+        "id": "458",
+        "code": "SCI-12",
+        "name": "Mass Procurement Forecasting - Eye Sore Adjustments (mail with massive change)",
+        "status": "In Progress",
+    },
+    {
+        "type": "Bug",
+        "ritm": "RITM1185647",
+        "id": "",
+        "code": "SCI-19",
+        "name": "Rol assigment - ask with AES Security Team if it's ok to assign role to Caily",
+        "status": "In Progress",
+    },
+    {
+        "type": "Bug",
+        "ritm": "",
+        "id": "466",
+        "code": "SCI-21",
+        "name": "Forecasting status revision under forecasting",
+        "status": "To Do",
+    },
+    {
+        "type": "Bug",
+        "ritm": "Without RITM",
+        "id": "",
+        "code": "SCI-23",
+        "name": "PO 4501754428 - Sycamore Cross - MILL CREEK RENEWABLES LLC",
+        "status": "In Progress",
+    },
+]
+
+AES_SUPPORT_COLS = [
+    ("Type", Inches(1.05)),
+    ("RITM / INC Related", Inches(1.45)),
+    ("ID", Inches(0.55)),
+    ("JIRA code", Inches(0.9)),
+    ("Task name", Inches(7.35)),
+    ("Status", Inches(1.25)),
 ]
 
 
-def milestone_rows(tasks: list[dict]) -> list[list[str]]:
-    selected = [t for t in tasks if t["code"] in FORTY_FIVE_DAY_CODES]
-    selected.sort(key=lambda t: sci_sort_key(t["code"]))
+def aes_support_tasks(tasks: list[dict]) -> list[dict]:
+    by_code = {t["code"]: t for t in tasks if t["code"] in AES_SUPPORT_CODES}
+    result: list[dict] = []
+    for item in AES_SUPPORT_ITEMS:
+        base = dict(item)
+        excel = by_code.get(item["code"])
+        if excel:
+            for key in ("priority", "due", "assigned", "requestor", "deployment", "details"):
+                if excel.get(key):
+                    base[key] = excel[key]
+        result.append(base)
+    return result
+
+
+def support_table_row(task: dict) -> list[str]:
+    item_id = task.get("id") or "-"
+    ritm = task.get("ritm") or "-"
+    if ritm == "-":
+        ritm = ""
     return [
-        [
-            t["type"],
-            truncate_words(t["ritm"], 42),
-            t["id"] if t["id"] != "-" else "",
-            t["code"],
-            t["name"],
-            t["status"],
-            t["assigned"],
-            t["requestor"] if t["requestor"] != "-" else "",
-            t["priority"] if t["priority"] != "-" else "",
-            t["due"],
-            t["initial"] if t["initial"] not in ("TBD", "-", "") else "",
-            t["deployment"] if t["deployment"] not in ("TBD", "-", "") else "",
-            t["change_request"] if t["change_request"] != "-" else "",
-        ]
-        for t in selected
+        task["type"],
+        ritm,
+        item_id if item_id != "-" else "",
+        task["code"],
+        task["name"],
+        task["status"],
     ]
 
 
-def create_forty_five_days_slide(slide, rows: list[list[str]]) -> None:
+def create_aes_support_team_slide(slide, tasks: list[dict]) -> None:
     add_bg(slide, BG_LIGHT)
     add_header_bar(slide)
-    set_header_title(slide, "WHAT WE DID IN 45 DAYS :D")
+    set_header_title(slide, "AES SUPPORT TEAM")
 
-    n_cols = len(MILESTONE_COLS)
+    add_text_box(
+        slide,
+        CONTENT_LEFT,
+        Inches(1.05),
+        CONTENT_WIDTH,
+        Inches(0.35),
+        "Items that the support team will take care of:",
+        14,
+        True,
+        NAVY,
+    )
+
+    rows = [support_table_row(task) for task in aes_support_tasks(tasks)]
+    n_cols = len(AES_SUPPORT_COLS)
     n_rows = len(rows) + 1
-    row_height = Inches(0.52)
+    row_height = Inches(0.5)
     tbl_left = CONTENT_LEFT
-    tbl_top = TABLE_TOP
-    tbl_w = sum(width for _, width in MILESTONE_COLS)
+    tbl_top = Inches(1.45)
+    tbl_w = sum(width for _, width in AES_SUPPORT_COLS)
     tbl_h = row_height * n_rows
 
     table_shape = slide.shapes.add_table(n_rows, n_cols, tbl_left, tbl_top, tbl_w, tbl_h)
     table = table_shape.table
 
-    for ci, (_, width) in enumerate(MILESTONE_COLS):
+    for ci, (_, width) in enumerate(AES_SUPPORT_COLS):
         table.columns[ci].width = width
 
-    for ci, (header, _) in enumerate(MILESTONE_COLS):
+    header_bg = RGBColor(0xBD, 0xD7, 0xEE)
+    for ci, (header, _) in enumerate(AES_SUPPORT_COLS):
         cell = table.cell(0, ci)
         cell.fill.solid()
-        cell.fill.fore_color.rgb = NAVY
-        set_cell_text(cell, header, font_size=8, bold=True, color=WHITE)
+        cell.fill.fore_color.rgb = header_bg
+        set_cell_text(cell, header, font_size=10, bold=True, color=TEXT_PRI)
 
     for ri, row in enumerate(rows):
         for ci, val in enumerate(row):
             cell = table.cell(ri + 1, ci)
-            header = MILESTONE_COLS[ci][0]
             cell.fill.solid()
             cell.fill.fore_color.rgb = WHITE
+            header = AES_SUPPORT_COLS[ci][0]
             color = TEXT_PRI
             bold = False
-            align = PP_ALIGN.LEFT
-            font_size = 7
-
-            if header == "JIRA":
+            if header == "JIRA code":
                 color = CYAN
                 bold = True
             elif header == "Status":
-                bold = True
                 color = STATUS_COLORS.get(str(val), TEXT_PRI)
-                bg = STATUS_BG.get(str(val))
-                if bg is not None:
-                    cell.fill.fore_color.rgb = bg
-            elif header == "P" and str(val) == "1":
-                color = RED
                 bold = True
-                align = PP_ALIGN.CENTER
-            elif header in ("Due", "Initial", "Deploy") and str(val) not in ("", "-", "TBD"):
-                align = PP_ALIGN.CENTER
-                if header == "Deploy":
-                    cell.fill.fore_color.rgb = DEPLOY_BG
-            elif header == "ID" and str(val):
-                align = PP_ALIGN.CENTER
+            elif header == "Type":
+                if str(val).startswith("Bug"):
+                    color = ORANGE
+                elif "Enhace" in str(val):
+                    color = PURPLE
+            set_cell_text(cell, val, font_size=9, bold=bold, color=color)
 
-            set_cell_text(
-                cell,
-                val,
-                font_size=font_size,
-                bold=bold,
-                color=color,
-                align=align,
-            )
+    add_aes_logo(slide, left=Inches(9.35), top=Inches(6.55), width=Inches(2.8))
+
+
+def create_end_thanks_slide(slide, report_date: date) -> None:
+    add_bg(slide, WHITE)
+    add_rect(slide, Inches(0), Inches(0), Inches(0.08), SLIDE_H, CYAN)
+    add_oval(slide, Inches(9.8), Inches(-1), Inches(4.8), Inches(4.8), RGBColor(0xD6, 0xE4, 0xF7), 30000)
+    add_oval(slide, Inches(10.5), Inches(5.2), Inches(3.5), Inches(3.5), RGBColor(0xD0, 0xF0, 0xF4), 20000)
+    add_text_box(slide, Inches(1), Inches(2.55), Inches(8), Inches(0.55), "END", 28, True, CYAN)
+    add_text_box(slide, Inches(1), Inches(3.15), Inches(8), Inches(1), "Thank you", 52, True, NAVY)
+    add_rect(slide, Inches(1), Inches(4.2), Inches(5.5), Inches(0.03), RGBColor(0xC0, 0xC8, 0xD4))
+    add_text_box(
+        slide,
+        Inches(1),
+        Inches(4.5),
+        Inches(8),
+        Inches(0.4),
+        f"Cashflow Project Team · {report_date.strftime('%B %d, %Y')}",
+        16,
+        False,
+        TEXT_SEC,
+    )
+    add_aes_logo(slide, left=Inches(8.15), top=Inches(5.75), width=Inches(3.2))
 
 
 def table_page_suffix(page_idx: int, total_pages: int) -> str:
@@ -711,244 +1200,21 @@ def build_presentation(tasks: list[dict], report_date: date, output_path: Path) 
         line_spacing=1.25,
     )
 
-    # Slide 3 — What we did in 45 days (milestone tickets)
+    # Slide 3 — What we did (milestone tickets)
     slide3 = prs.slides.add_slide(blank)
-    create_forty_five_days_slide(slide3, milestone_rows(tasks))
+    create_forty_five_days_slide(slide3, milestone_tasks(tasks))
 
-    detail_cols = [
-        ("SCI", Inches(0.72)),
-        ("Task", Inches(4.85)),
-        ("RITM", Inches(1.55)),
-        ("Assigned", Inches(1.35)),
-        ("Due", Inches(0.72)),
-        ("Deploy", Inches(0.72)),
-        ("CHG", Inches(1.14)),
-    ]
+    # Slide 4 — What's Next
+    slide4 = prs.slides.add_slide(blank)
+    create_whats_next_slide(slide4, tasks)
 
-    def ready_rows(task_list):
-        return [
-            [
-                t["code"],
-                truncate_words(t["name"], 85),
-                truncate_words(t["ritm"], 28),
-                truncate_words(t["assigned"], 22),
-                t["due"],
-                t["deployment"],
-                truncate_words(t["change_request"], 18),
-            ]
-            for t in task_list
-        ]
+    # Slide 5 — AES Support Team
+    slide5 = prs.slides.add_slide(blank)
+    create_aes_support_team_slide(slide5, tasks)
 
-    # Slide 4 — Ready to move to RPC
-    add_paginated_table_slides(
-        prs,
-        blank,
-        "READY TO MOVE TO RPC",
-        ready_rows(ready),
-        detail_cols,
-    )
-
-    # Slide 5 — In Progress / Analysis / Development (cards)
-    card_row_h = Inches(1.72)
-    card_gap_y = Inches(0.12)
-    for page_idx, page_tasks in enumerate(chunk(active, 8), start=1):
-        slide4 = prs.slides.add_slide(blank)
-        add_bg(slide4, BG_LIGHT)
-        add_header_bar(slide4)
-        suffix = f" ({page_idx})" if len(active) > 8 else ""
-        set_header_title(slide4, f"IN PROGRESS — ANALYSIS & DEVELOPMENT{suffix}")
-        for i, task in enumerate(page_tasks):
-            col = i % 2
-            row = i // 2
-            x = CONTENT_LEFT + col * Inches(6.35)
-            y = TABLE_TOP + row * (card_row_h + card_gap_y)
-            accent = BLUE if task["status"] != "In analysis" else CYAN
-            detail_card(slide4, x, y, task, accent)
-
-    # Slide 6 — To Do
-    todo_cols = [
-        ("SCI", Inches(0.72)),
-        ("Task", Inches(5.35)),
-        ("Assigned", Inches(1.45)),
-        ("Requestor", Inches(1.45)),
-        ("Due", Inches(0.78)),
-    ]
-    todo_rows = [
-        [
-            t["code"],
-            truncate_words(t["name"], 95),
-            truncate_words(t["assigned"], 24),
-            truncate_words(t["requestor"], 24),
-            t["due"],
-        ]
-        for t in todo
-    ]
-    add_paginated_table_slides(
-        prs,
-        blank,
-        "TO DO",
-        todo_rows,
-        todo_cols,
-        row_height=Inches(0.42),
-    )
-
-    # Slide 7 — all tasks by status
-    tracker_cols = [
-        ("SCI", Inches(0.72)),
-        ("Description", Inches(4.35)),
-        ("Status", Inches(1.45)),
-        ("Type", Inches(1.05)),
-        ("P", Inches(0.38)),
-        ("Due", Inches(0.72)),
-        ("Assigned", Inches(1.25)),
-        ("Requestor", Inches(1.23)),
-    ]
-
-    ordered_tasks = []
-    for status in STATUS_ORDER:
-        ordered_tasks.extend([t for t in tasks if t["status"] == status])
-
-    tracker_rows = [
-        [
-            t["code"],
-            truncate_words(t["name"], 78),
-            t["status"],
-            t["type"],
-            t["priority"],
-            t["due"],
-            truncate_words(t["assigned"], 20),
-            truncate_words(t["requestor"], 20),
-        ]
-        for t in ordered_tasks
-    ]
-
-    add_paginated_table_slides(
-        prs,
-        blank,
-        "ALL TASKS — ORDERED BY STATUS",
-        tracker_rows,
-        tracker_cols,
-    )
-
-    # Slide 8 — prioritization
-    slide7 = prs.slides.add_slide(blank)
-    add_bg(slide7, BG_LIGHT)
-    add_header_bar(slide7)
-    set_header_title(slide7, "PRIORITIZATION")
-
-    p1_cols = [
-        ("SCI", Inches(0.72)),
-        ("Task", Inches(3.35)),
-        ("Status", Inches(1.35)),
-        ("Due", Inches(0.72)),
-        ("Assigned", Inches(1.06)),
-    ]
-    p1_rows = [
-        [
-            t["code"],
-            truncate_words(t["name"], 72),
-            t["status"],
-            t["due"],
-            truncate_words(t["assigned"], 18),
-        ]
-        for t in priority_items
-    ]
-    other_cols = [
-        ("SCI", Inches(0.72)),
-        ("Task", Inches(3.05)),
-        ("P", Inches(0.45)),
-        ("Status", Inches(1.25)),
-        ("Due", Inches(0.72)),
-    ]
-    other_rows = [
-        [
-            t["code"],
-            truncate_words(t["name"], 68),
-            f"P{t['priority']}" if t["priority"] not in ("-", "") else "-",
-            t["status"],
-            t["due"],
-        ]
-        for t in tasks
-        if t["priority"] != "1"
-    ]
-
-    add_text_box(slide7, CONTENT_LEFT, Inches(1.02), Inches(5.5), Inches(0.32), "Priority 1", 15, True, RED)
-    p1_table_shape = slide7.shapes.add_table(
-        len(p1_rows) + 1,
-        len(p1_cols),
-        CONTENT_LEFT,
-        Inches(1.38),
-        sum(w for _, w in p1_cols),
-        Inches(0.38) * (len(p1_rows) + 1),
-    )
-    p1_table = p1_table_shape.table
-    for ci, (_, width) in enumerate(p1_cols):
-        p1_table.columns[ci].width = width
-    for ci, (header, _) in enumerate(p1_cols):
-        cell = p1_table.cell(0, ci)
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = NAVY
-        set_cell_text(cell, header, font_size=9, bold=True, color=WHITE)
-    for ri, row in enumerate(p1_rows, start=1):
-        for ci, val in enumerate(row):
-            cell = p1_table.cell(ri, ci)
-            cell.fill.solid()
-            cell.fill.fore_color.rgb = WHITE
-            color = CYAN if ci == 0 else TEXT_PRI
-            bold = ci == 0
-            if ci == 2:
-                color = STATUS_COLORS.get(str(val), TEXT_PRI)
-                bold = True
-            elif ci == 3 and str(val) not in ("-", "TBD", ""):
-                color = ORANGE
-                bold = True
-            set_cell_text(cell, val, font_size=8, bold=bold, color=color)
-
-    right_left = Inches(6.85)
-    add_text_box(slide7, right_left, Inches(1.02), Inches(5.5), Inches(0.32), "Other priorities", 15, True, BLUE)
-    shown_other = other_rows[:14]
-    other_table_shape = slide7.shapes.add_table(
-        len(shown_other) + 1,
-        len(other_cols),
-        right_left,
-        Inches(1.38),
-        sum(w for _, w in other_cols),
-        Inches(0.36) * (len(shown_other) + 1),
-    )
-    other_table = other_table_shape.table
-    for ci, (_, width) in enumerate(other_cols):
-        other_table.columns[ci].width = width
-    for ci, (header, _) in enumerate(other_cols):
-        cell = other_table.cell(0, ci)
-        cell.fill.solid()
-        cell.fill.fore_color.rgb = SLATE
-        set_cell_text(cell, header, font_size=9, bold=True, color=WHITE)
-    for ri, row in enumerate(shown_other, start=1):
-        for ci, val in enumerate(row):
-            cell = other_table.cell(ri, ci)
-            cell.fill.solid()
-            cell.fill.fore_color.rgb = WHITE
-            color = CYAN if ci == 0 else TEXT_PRI
-            bold = ci == 0
-            if ci == 3:
-                color = STATUS_COLORS.get(str(val), TEXT_PRI)
-                bold = True
-            elif ci == 4 and str(val) not in ("-", "TBD", ""):
-                color = ORANGE
-                bold = True
-            set_cell_text(cell, val, font_size=8, bold=bold, color=color)
-
-    # Slide 9 — thanks
-    slide8 = prs.slides.add_slide(blank)
-    add_bg(slide8, WHITE)
-    add_rect(slide8, Inches(0), Inches(0), Inches(0.08), SLIDE_H, CYAN)
-    add_oval(slide8, Inches(9.8), Inches(-1), Inches(4.8), Inches(4.8), RGBColor(0xD6, 0xE4, 0xF7), 30000)
-    add_oval(slide8, Inches(10.5), Inches(5.2), Inches(3.5), Inches(3.5), RGBColor(0xD0, 0xF0, 0xF4), 20000)
-    add_text_box(slide8, Inches(1), Inches(3), Inches(8), Inches(1), "Thank you", 52, True, NAVY)
-    add_rect(slide8, Inches(1), Inches(4.2), Inches(5.5), Inches(0.03), RGBColor(0xC0, 0xC8, 0xD4))
-    add_text_box(slide8, Inches(1), Inches(4.5), Inches(8), Inches(0.4),
-                 f"Cashflow Project Team · {report_date.strftime('%B %d, %Y')}", 16, False, TEXT_SEC)
-    add_aes_logo(slide8, left=Inches(8.15), top=Inches(5.75), width=Inches(3.2))
+    # Slide 6 — END and thanks
+    slide6 = prs.slides.add_slide(blank)
+    create_end_thanks_slide(slide6, report_date)
 
     prs.save(output_path)
 
