@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Project Accounting Monitor — Sprint Roadmap</title>
+  <style>
+    :root {
+      --navy: #1b2a4a;
+      --blue: #3483fa;
+      --cyan: #00bcd4;
+      --green: #00a650;
+      --purple: #9c7cdb;
+      --gray: #9e9e9e;
+      --orange: #ff7733;
+      --ink: #1b2a4a;
+      --muted: #65758b;
+      --line: #dce4ee;
+      --surface: #ffffff;
+      --background: #eef2f7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--ink);
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .board {
+      width: 1920px;
+      min-height: 1080px;
+      margin: 0 auto;
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .hero {
+      position: relative;
+      height: 168px;
+      padding: 28px 58px;
+      color: white;
+      background: var(--navy);
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 430px;
+      height: 430px;
+      right: -105px;
+      top: -240px;
+      border-radius: 50%;
+      background: rgba(0, 188, 212, 0.16);
+    }
+
+    .eyebrow {
+      color: var(--cyan);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 7px 0 4px;
+      font-size: 38px;
+      line-height: 1.1;
+      letter-spacing: -0.5px;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: #c8d6e8;
+      font-size: 17px;
+    }
+
+    .subtitle a {
+      color: var(--cyan);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .aes-wordmark {
+      position: absolute;
+      z-index: 1;
+      top: 38px;
+      right: 58px;
+      font-size: 66px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -8px;
+      text-transform: lowercase;
+    }
+
+    .aes-wordmark .a { color: #5268f4; }
+    .aes-wordmark .e { color: #8b6ce9; }
+    .aes-wordmark .s { color: #26c365; }
+
+    .summary {
+      display: flex;
+      gap: 14px;
+      padding: 20px 58px;
+      border-bottom: 1px solid var(--line);
+      background: #f8fafc;
+    }
+
+    .metric {
+      display: flex;
+      align-items: center;
+      min-width: 170px;
+      height: 58px;
+      padding: 0 19px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+    }
+
+    .metric strong {
+      margin-right: 12px;
+      font-size: 26px;
+      line-height: 1;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.15;
+      text-transform: uppercase;
+    }
+
+    .metric.done strong { color: var(--green); }
+    .metric.active strong { color: var(--blue); }
+    .metric.todo strong { color: var(--purple); }
+    .metric.progress strong { color: var(--cyan); }
+
+    .summary-note {
+      display: flex;
+      align-items: center;
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 14px;
+      text-align: right;
+    }
+
+    .gantt {
+      margin: 22px 58px 18px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(27, 42, 74, 0.08);
+    }
+
+    .grid-row {
+      display: grid;
+      grid-template-columns: 720px 1fr;
+      min-height: 60px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .grid-row:last-child { border-bottom: 0; }
+
+    .left-header,
+    .timeline-header {
+      height: 74px;
+      background: #f6f8fb;
+    }
+
+    .left-header {
+      display: grid;
+      grid-template-columns: 58px 235px 1fr 82px;
+      align-items: end;
+      padding: 0 16px 14px;
+      border-right: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+    }
+
+    .timeline-header {
+      position: relative;
+      border-left: 0;
+    }
+
+    .month {
+      position: absolute;
+      top: 10px;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .tick {
+      position: absolute;
+      bottom: 13px;
+      transform: translateX(-50%);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .tick::after {
+      content: "";
+      position: absolute;
+      top: 21px;
+      left: 50%;
+      width: 1px;
+      height: 780px;
+      background: #e7edf4;
+      z-index: 0;
+    }
+
+    .task-info {
+      display: grid;
+      grid-template-columns: 58px 235px 1fr 82px;
+      align-items: center;
+      padding: 6px 16px;
+      border-right: 1px solid var(--line);
+      background: white;
+    }
+
+    .priority {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 28px;
+      border-radius: 7px;
+      color: var(--navy);
+      background: #e9eef5;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .goal {
+      padding-right: 16px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .story {
+      padding-right: 16px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.25;
+    }
+
+    .story b {
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .status {
+      justify-self: end;
+      padding: 6px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .status.done { color: #08743c; background: #dff5e9; }
+    .status.active { color: #1864c6; background: #e3efff; }
+    .status.todo { color: #6c4db0; background: #f0eafb; }
+
+    .timeline {
+      position: relative;
+      min-height: 60px;
+      background: white;
+    }
+
+    .bar {
+      position: absolute;
+      top: 15px;
+      height: 30px;
+      min-width: 10px;
+      border-radius: 7px;
+      background: var(--bar-soft);
+      border: 1px solid color-mix(in srgb, var(--bar-color), transparent 40%);
+      overflow: visible;
+      z-index: 2;
+    }
+
+    .bar-fill {
+      height: 100%;
+      max-width: 100%;
+      border-radius: 6px 0 0 6px;
+      background: var(--bar-color);
+    }
+
+    .bar-fill.full { border-radius: 6px; }
+
+    .bar-label {
+      position: absolute;
+      top: 50%;
+      left: 9px;
+      transform: translateY(-50%);
+      color: var(--navy);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      text-shadow: 0 1px 0 rgba(255,255,255,0.8);
+    }
+
+    .bar-fill.full + .bar-label,
+    .bar[data-progress="60"] .bar-label,
+    .bar[data-progress="50"] .bar-label {
+      color: white;
+      text-shadow: none;
+    }
+
+    .end-date {
+      position: absolute;
+      top: 49px;
+      transform: translateX(-50%);
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      z-index: 3;
+    }
+
+    .today {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--orange);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .today-label {
+      position: absolute;
+      top: 3px;
+      left: 7px;
+      padding: 3px 6px;
+      border-radius: 4px;
+      color: white;
+      background: var(--orange);
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin: 0 58px 30px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    .source-note {
+      margin-left: auto;
+      text-align: right;
+    }
+
+    @media (max-width: 1919px) {
+      .board {
+        width: 100%;
+        min-width: 1280px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="board">
+    <header class="hero">
+      <div class="eyebrow">SAP Project Accounting · SCI-32</div>
+      <h1>Project Accounting Monitor — Sprint Roadmap</h1>
+      <p class="subtitle">Visual Gantt · June–September 2026 · Jira epic: <a href="https://aes-digital.atlassian.net/browse/SCI-32">SCI-32</a></p>
+      <div class="aes-wordmark" aria-label="AES"><span class="a">a</span><span class="e">e</span><span class="s">s</span></div>
+    </header>
+
+    <section class="summary" aria-label="Roadmap summary">
+      <div class="metric done"><strong>5</strong><span>Done</span></div>
+      <div class="metric active"><strong>5</strong><span>In progress</span></div>
+      <div class="metric todo"><strong>2</strong><span>To do</span></div>
+      <div class="metric progress"><strong>61%</strong><span>Average<br>completion</span></div>
+      <div class="summary-note">12 activities · 13 user stories<br>Final target: 11 September 2026</div>
+    </section>
+
+    <section class="gantt" id="gantt">
+      <div class="grid-row">
+        <div class="left-header"><span>Pri.</span><span>Sprint goal</span><span>User story</span><span>Status</span></div>
+        <div class="timeline-header" id="timeline-header"></div>
+      </div>
+
+      <div class="grid-row task" data-start="2026-06-01" data-end="2026-06-19" data-progress="100" data-status="done">
+        <div class="task-info"><span class="priority">P1</span><span class="goal">Base Project Accounting Monitor App</span><span class="story"><b>US#1</b> Base App · <b>US#2</b> Project List by Status</span><span class="status done">Done</span></div><div class="timeline"></div>
+      </div>
+      <div class="grid-row task" data-start="2026-06-01" data-end="2026-06-19" data-progress="100" data-status="done">
+        <div class="task-info"><span class="priority">P2</span><span class="goal">Automatic SAP Project &amp; WBS Creation</span><span class="story"><b>US#3</b> SAP Project Creation · <b>US#4</b> WBS Creation</span><span class="status done">Done</span></div><div class="timeline"></div>
+      </div>
+      <div class="grid-row task" data-start="2026-06-20" data-end="2026-06-24" data-progress="100" data-status="done">
+        <div class="task-info"><span class="priority">P3</span><span class="goal">Project Integration Monitor</span><span class="story"><b>US#5</b> Project Accounting Monitor — Base App</span><span class="status done">Done</span></div><div class="timeline"></div>
+      </div>
+      <div class="grid-row task" data-start="2026-06-25" data-end="2026-07-03" data-progress="100" data-status="done">
+        <div class="task-info"><span class="priority">P4</span><span class="goal">Project Integration Monitor</span><span class="story"><b>US#6</b> Create &amp; Mass Change Project (CPM &amp; PS)</span><span class="status done">Done</span></div><div class="timeline"></div>
+      </div>
+      <div class="grid-row task" data-start="2026-06-25" data-end="2026-07-03" data-progress="100" data-status="done">
+        <div class="task-info"><span class="priority">P5</span><span class="goal">Project Integration Monitor</span><span class="story"><b>US#7</b> Log Project Creation &amp; Mass Changes</span><span class="status done">Done</span></div><div class="timeline"></div>
+      </div>
+      <div class="grid-row task" data-start="2026-07-04" data-end="2026-07-31" data-progress="100" data-status="active">
+        <div class="task-info"><span class="priority">P6</span><span class="goal">Project Integration Monitor</span><span class="story"><b>US#8</b> Change WBS Project &amp; Project Creation — Positive Test</span><span class="status active">In progress</span></div><div class="timeline"></div>
+      </div>
+      <div class="grid-row task" data-start="2026-08-01" data-end="2026-08-07" data-progress="60" data-status="active">
+        <div class="task-info"><span class="priority">P6</span><span class="goal">Project Integration Monitor</span><span class="story"><b>US#8</b> Change WBS Project &amp; Project Creation — Negative Test</span><span class="status active">In progress</span></div><div class="timeline"></div>
+      </div>
+      <div class="grid-row task" data-start="2026-08-08" data-end="2026-08-21" data-progress="20" data-status="active">
+        <div class="task-info"><span class="priority">P7</span><span class="goal">Project Integration Monitor</span><span class="story"><b>US#9</b> System Status &amp; User Status Integration</span><span class="status active">In progress</span></div><div class="timeline"></div>
+      </div>
+      <div class="grid-row task" data-start="2026-08-01" data-end="2026-08-07" data-progress="50" data-status="active">
+        <div class="task-info"><span class="priority">P8</span><span class="goal">Workflow Implementation</span><span class="story"><b>US#10</b> Approval Workflow for Projects &amp; WBSs</span><span class="status active">In progress</span></div><div class="timeline"></div>
+      </div>
+      <div class="grid-row task" data-start="2026-08-08" data-end="2026-08-22" data-progress="0" data-status="active">
+        <div class="task-info"><span class="priority">P9</span><span class="goal">PTrack Integration</span><span class="story"><b>US#11</b> PTrack / SAP Integration</span><span class="status active">In progress</span></div><div class="timeline"></div>
+      </div>
+      <div class="grid-row task" data-start="2026-08-08" data-end="2026-08-22" data-progress="0" data-status="todo">
+        <div class="task-info"><span class="priority">P10</span><span class="goal">Update Project Accounting Monitoring</span><span class="story"><b>US#12</b> Monitors, KPI &amp; Approval Role</span><span class="status todo">To do</span></div><div class="timeline"></div>
+      </div>
+      <div class="grid-row task" data-start="2026-08-23" data-end="2026-09-11" data-progress="0" data-status="todo">
+        <div class="task-info"><span class="priority">P11</span><span class="goal">Reports</span><span class="story"><b>US#13</b> Comparative Report — SAP vs. PTrack</span><span class="status todo">To do</span></div><div class="timeline"></div>
+      </div>
+    </section>
+
+    <footer class="legend">
+      <span class="legend-item"><span class="swatch" style="background:#00a650"></span>Done</span>
+      <span class="legend-item"><span class="swatch" style="background:#3483fa"></span>In progress</span>
+      <span class="legend-item"><span class="swatch" style="background:#9c7cdb"></span>To do</span>
+      <span class="legend-item"><span class="swatch" style="background:#ff7733"></span>As-of date: 31 Jul</span>
+      <span class="source-note">Start dates are inferred sprint boundaries because only end dates were supplied.<br>Completion and status reflect the provided source data.</span>
+    </footer>
+  </main>
+
+  <script>
+    const rangeStart = new Date("2026-06-01T00:00:00Z");
+    const rangeEnd = new Date("2026-09-11T00:00:00Z");
+    const dayMs = 86400000;
+    const totalDays = Math.round((rangeEnd - rangeStart) / dayMs) + 1;
+    const pct = date => ((date - rangeStart) / dayMs) / totalDays * 100;
+    const inclusiveWidth = (start, end) => ((end - start) / dayMs + 1) / totalDays * 100;
+    const colors = {
+      done: ["#00a650", "#dff5e9"],
+      active: ["#3483fa", "#e3efff"],
+      todo: ["#9c7cdb", "#f0eafb"]
+    };
+
+    const header = document.getElementById("timeline-header");
+    [
+      ["June", "2026-06-01"], ["July", "2026-07-01"],
+      ["August", "2026-08-01"], ["September", "2026-09-01"]
+    ].forEach(([label, iso]) => {
+      const el = document.createElement("span");
+      el.className = "month";
+      el.style.left = `calc(${pct(new Date(iso + "T00:00:00Z"))}% + 8px)`;
+      el.textContent = label;
+      header.appendChild(el);
+    });
+
+    for (let d = new Date(rangeStart); d <= rangeEnd; d = new Date(d.getTime() + 7 * dayMs)) {
+      const el = document.createElement("span");
+      el.className = "tick";
+      el.style.left = `${pct(d)}%`;
+      el.textContent = d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+      header.appendChild(el);
+    }
+
+    document.querySelectorAll(".task").forEach(task => {
+      const start = new Date(task.dataset.start + "T00:00:00Z");
+      const end = new Date(task.dataset.end + "T00:00:00Z");
+      const progress = Number(task.dataset.progress);
+      const [color, soft] = colors[task.dataset.status];
+      const timeline = task.querySelector(".timeline");
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      bar.dataset.progress = progress;
+      bar.style.left = `${pct(start)}%`;
+      bar.style.width = `${inclusiveWidth(start, end)}%`;
+      bar.style.setProperty("--bar-color", color);
+      bar.style.setProperty("--bar-soft", soft);
+      bar.innerHTML = `<div class="bar-fill ${progress === 100 ? "full" : ""}" style="width:${progress}%"></div><span class="bar-label">${progress}%</span>`;
+      timeline.appendChild(bar);
+
+      const endLabel = document.createElement("span");
+      endLabel.className = "end-date";
+      endLabel.style.left = `${pct(end)}%`;
+      endLabel.textContent = end.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+      timeline.appendChild(endLabel);
+    });
+
+    const todayPct = pct(new Date("2026-07-31T00:00:00Z"));
+    document.querySelectorAll(".timeline-header, .timeline").forEach((timeline, index) => {
+      const line = document.createElement("div");
+      line.className = "today";
+      line.style.left = `${todayPct}%`;
+      if (index === 0) line.innerHTML = '<span class="today-label">31 JUL</span>';
+      timeline.appendChild(line);
+    });
+  </script>
+</body>
+</html>
