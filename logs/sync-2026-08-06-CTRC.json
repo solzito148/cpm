@@ -1,103 +1,120 @@
 {
   "date": "2026-08-06",
-  "action": "update jira - CTRC Excel\u2192Jira sync",
+  "action": "full Excel line review \u2192 Jira update (all 309 rows)",
   "epic": "CTRC-411 / CTRC-295",
-  "source": "Local Excel TSV /tmp/ctrc_excel_full.tsv (SharePoint + Google Sheet 401; no fresh paste). Includes DINT-258/259/260 already in Jira.",
-  "sci31_sci32": "Not available in this cpm workspace",
-  "status_aligned_open": 57,
-  "status_synced": [
-    {
-      "excel": "DINT-135 utilities Done",
-      "jira": "CTRC-565",
-      "from": "To Do",
-      "to": "Done",
-      "priority": "High"
-    }
+  "source": "/tmp/ctrc_excel_full.tsv (stale; SharePoint/Google Sheet 401)",
+  "rows_reviewed": 309,
+  "status_mismatches": 0,
+  "skipped_hold_stop": 12,
+  "delete_no_jira": [
+    "DINT-54",
+    "DINT-142"
   ],
-  "created": [
+  "field_updates": {
+    "batch0_labels": 20,
+    "bulk_agent": {
+      "labels_file": {
+        "attempted": 100,
+        "updated": 100,
+        "failed": 0
+      },
+      "prio_due_file": {
+        "attempted": 42,
+        "updated": 42,
+        "failed": 0
+      },
+      "total_edit_calls": 142,
+      "unique_keys_updated": 142,
+      "failed": 0
+    },
+    "due_dates": 39,
+    "priorities": 3,
+    "labels_done_tickets": 158
+  },
+  "created_this_run": [
     {
-      "excel": "DINT-135 Holiday/PTO To-Do",
-      "jira": "CTRC-747",
-      "status": "To Do",
-      "priority": "Medium",
-      "labels": [
-        "Enhancement"
-      ]
+      "excel": "DINT-132 sort view",
+      "jira": "CTRC-749",
+      "was_shared": "CTRC-562"
     },
     {
-      "excel": "DINT-198 blank period Done",
-      "jira": "CTRC-748",
-      "status": "Done",
-      "priority": "High",
-      "labels": [
-        "Enhancement",
-        "enhancement-w1"
-      ]
-    }
-  ],
-  "due_dates_synced": [
-    {
-      "excel": "DINT-136",
-      "jira": "CTRC-413",
-      "to": "2026-07-17"
+      "excel": "DINT-134 approver info",
+      "jira": "CTRC-750",
+      "was_shared": "CTRC-564"
     },
     {
-      "excel": "DINT-190",
-      "jira": "CTRC-434",
-      "to": "2026-07-13"
+      "excel": "DINT-133 view mode migration",
+      "jira": "CTRC-751",
+      "was_shared": "CTRC-563"
     },
     {
-      "excel": "DINT-212",
-      "jira": "CTRC-437",
-      "to": "2026-07-20"
+      "excel": "DINT-131 block prior years",
+      "jira": "CTRC-752",
+      "was_shared": "CTRC-561"
     },
     {
-      "excel": "DINT-219",
-      "jira": "CTRC-441",
-      "to": "2026-07-08"
-    }
-  ],
-  "labels_cleaned": [
+      "excel": "DINT-37 holiday submit weeks",
+      "jira": "CTRC-753",
+      "was_shared": "CTRC-485"
+    },
     {
-      "jira": "CTRC-435",
-      "set": [
-        "Defect",
-        "defect-w2"
-      ],
-      "removed": [
-        "enhancement-w1"
-      ]
+      "excel": "DEF-053 warning icon",
+      "jira": "CTRC-754",
+      "was_shared": "CTRC-309"
+    },
+    {
+      "excel": "IMP-002 CATS log",
+      "jira": "CTRC-755",
+      "was_shared": null
     }
   ],
-  "rpc_comments": "CTRC-413 / CTRC-441 already had Move to RPC comments \u2014 not duplicated",
-  "skipped_hold_stop": [
-    "DEF-010",
-    "DEF-017",
-    "DINT-07",
-    "DEF-045",
-    "DINT-90",
-    "DINT-97",
-    "DINT-115",
-    "DINT-119",
-    "DINT-120",
-    "DINT-121",
-    "DINT-164",
-    "DINT-233"
+  "created_earlier_today": [
+    {
+      "excel": "DINT-135 Holiday/PTO",
+      "jira": "CTRC-747"
+    },
+    {
+      "excel": "DINT-198 blank period",
+      "jira": "CTRC-748"
+    },
+    {
+      "excel": "DINT-258",
+      "jira": "CTRC-744"
+    },
+    {
+      "excel": "DINT-259",
+      "jira": "CTRC-746"
+    },
+    {
+      "excel": "DINT-260",
+      "jira": "CTRC-745"
+    }
   ],
-  "excel_key_map_update": {
-    "DINT-135 Done utilities": "CTRC-565",
-    "DINT-135 To-Do Holiday/PTO": "CTRC-747",
-    "DINT-198 Done blank period": "CTRC-748",
-    "DINT-198 To-Do popup defect": "CTRC-435",
+  "excel_jira_map_fixes": {
     "DINT-256": "CTRC-741",
     "DINT-257": "CTRC-740",
-    "DINT-258": "CTRC-744",
-    "DINT-259": "CTRC-746",
-    "DINT-260": "CTRC-745"
+    "DINT-135 utilities Done": "CTRC-565",
+    "DINT-135 Holiday To-Do": "CTRC-747",
+    "DINT-198 popup To-Do": "CTRC-435",
+    "DINT-198 blank Done": "CTRC-748",
+    "DINT-37 holiday weeks Done": "CTRC-753",
+    "DINT-37 submitted status": "CTRC-485",
+    "DEF-053 warning icon": "CTRC-754",
+    "DEF-053 SAVE DRAFT": "CTRC-309",
+    "DINT-131 block years": "CTRC-752",
+    "DINT-131 remove type code": "CTRC-561",
+    "DINT-132 sort view": "CTRC-749",
+    "DINT-132 migration": "CTRC-562",
+    "DINT-133 view mode": "CTRC-751",
+    "DINT-133 partial submit": "CTRC-563",
+    "DINT-134 approver info": "CTRC-750",
+    "DINT-134 sergio area": "CTRC-564",
+    "IMP-002": "CTRC-755"
   },
   "notes": [
-    "Resolved Excel duplicate Jira keys for DINT-135 and DINT-198 by splitting into separate tickets",
-    "DINT-54 / DINT-142 DELETE rows have no Jira key \u2014 skipped",
-    "Done priority conflicts on duplicate same-status rows left unchanged"
+    "All open actionable statuses already matched Excel before this run",
+    "Split Done-duplicate Excel rows that shared one Jira key into new Done tickets",
+    "ON-HOLD/STOP not touched; DELETE without Jira key skipped",
+    "SCI-31/SCI-32 not in this workspace"
   ]
 }

@@ -6,5 +6,5 @@
     "DINT-54",
     "DINT-142"
   ],
-  "note": "Holiday/PTO and blank-period rows created as CTRC-747 / CTRC-748. Open statuses already aligned before sync."
+  "note": "Full 309-row review complete. New keys CTRC-749..755 for unmatched Done duplicates + IMP-002."
 }
