@@ -1,0 +1,36 @@
+{
+  "created": [
+    {
+      "excel_id": "DINT-258",
+      "jira": "CTRC-744",
+      "status": "Testing",
+      "priority": "High",
+      "labels": [
+        "Enhancement",
+        "enhancement-w1"
+      ]
+    },
+    {
+      "excel_id": "DINT-260",
+      "jira": "CTRC-745",
+      "status": "To Do",
+      "priority": "Medium",
+      "labels": [
+        "Enhancement",
+        "enhancement-w1"
+      ]
+    },
+    {
+      "excel_id": "DINT-259",
+      "jira": "CTRC-746",
+      "status": "To Do",
+      "priority": "Low",
+      "labels": [
+        "Enhancement",
+        "enhancement-w2"
+      ]
+    }
+  ],
+  "parent": "CTRC-411",
+  "sprint": "CTRC Sprint 15 (6228)"
+}
