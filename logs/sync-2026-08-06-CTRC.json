@@ -1,0 +1,103 @@
+{
+  "date": "2026-08-06",
+  "action": "update jira - CTRC Excel\u2192Jira sync",
+  "epic": "CTRC-411 / CTRC-295",
+  "source": "Local Excel TSV /tmp/ctrc_excel_full.tsv (SharePoint + Google Sheet 401; no fresh paste). Includes DINT-258/259/260 already in Jira.",
+  "sci31_sci32": "Not available in this cpm workspace",
+  "status_aligned_open": 57,
+  "status_synced": [
+    {
+      "excel": "DINT-135 utilities Done",
+      "jira": "CTRC-565",
+      "from": "To Do",
+      "to": "Done",
+      "priority": "High"
+    }
+  ],
+  "created": [
+    {
+      "excel": "DINT-135 Holiday/PTO To-Do",
+      "jira": "CTRC-747",
+      "status": "To Do",
+      "priority": "Medium",
+      "labels": [
+        "Enhancement"
+      ]
+    },
+    {
+      "excel": "DINT-198 blank period Done",
+      "jira": "CTRC-748",
+      "status": "Done",
+      "priority": "High",
+      "labels": [
+        "Enhancement",
+        "enhancement-w1"
+      ]
+    }
+  ],
+  "due_dates_synced": [
+    {
+      "excel": "DINT-136",
+      "jira": "CTRC-413",
+      "to": "2026-07-17"
+    },
+    {
+      "excel": "DINT-190",
+      "jira": "CTRC-434",
+      "to": "2026-07-13"
+    },
+    {
+      "excel": "DINT-212",
+      "jira": "CTRC-437",
+      "to": "2026-07-20"
+    },
+    {
+      "excel": "DINT-219",
+      "jira": "CTRC-441",
+      "to": "2026-07-08"
+    }
+  ],
+  "labels_cleaned": [
+    {
+      "jira": "CTRC-435",
+      "set": [
+        "Defect",
+        "defect-w2"
+      ],
+      "removed": [
+        "enhancement-w1"
+      ]
+    }
+  ],
+  "rpc_comments": "CTRC-413 / CTRC-441 already had Move to RPC comments \u2014 not duplicated",
+  "skipped_hold_stop": [
+    "DEF-010",
+    "DEF-017",
+    "DINT-07",
+    "DEF-045",
+    "DINT-90",
+    "DINT-97",
+    "DINT-115",
+    "DINT-119",
+    "DINT-120",
+    "DINT-121",
+    "DINT-164",
+    "DINT-233"
+  ],
+  "excel_key_map_update": {
+    "DINT-135 Done utilities": "CTRC-565",
+    "DINT-135 To-Do Holiday/PTO": "CTRC-747",
+    "DINT-198 Done blank period": "CTRC-748",
+    "DINT-198 To-Do popup defect": "CTRC-435",
+    "DINT-256": "CTRC-741",
+    "DINT-257": "CTRC-740",
+    "DINT-258": "CTRC-744",
+    "DINT-259": "CTRC-746",
+    "DINT-260": "CTRC-745"
+  },
+  "notes": [
+    "Resolved Excel duplicate Jira keys for DINT-135 and DINT-198 by splitting into separate tickets",
+    "DINT-54 / DINT-142 DELETE rows have no Jira key \u2014 skipped",
+    "Done priority conflicts on duplicate same-status rows left unchanged"
+  ]
+}

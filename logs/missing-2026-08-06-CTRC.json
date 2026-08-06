@@ -1,0 +1,10 @@
+{
+  "date": "2026-08-06",
+  "epic": "CTRC-411",
+  "missing_actionable": [],
+  "delete_without_jira": [
+    "DINT-54",
+    "DINT-142"
+  ],
+  "note": "Holiday/PTO and blank-period rows created as CTRC-747 / CTRC-748. Open statuses already aligned before sync."
+}
