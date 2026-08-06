@@ -1,0 +1,120 @@
+{
+  "date": "2026-08-06",
+  "action": "full Excel line review \u2192 Jira update (all 309 rows)",
+  "epic": "CTRC-411 / CTRC-295",
+  "source": "/tmp/ctrc_excel_full.tsv (stale; SharePoint/Google Sheet 401)",
+  "rows_reviewed": 309,
+  "status_mismatches": 0,
+  "skipped_hold_stop": 12,
+  "delete_no_jira": [
+    "DINT-54",
+    "DINT-142"
+  ],
+  "field_updates": {
+    "batch0_labels": 20,
+    "bulk_agent": {
+      "labels_file": {
+        "attempted": 100,
+        "updated": 100,
+        "failed": 0
+      },
+      "prio_due_file": {
+        "attempted": 42,
+        "updated": 42,
+        "failed": 0
+      },
+      "total_edit_calls": 142,
+      "unique_keys_updated": 142,
+      "failed": 0
+    },
+    "due_dates": 39,
+    "priorities": 3,
+    "labels_done_tickets": 158
+  },
+  "created_this_run": [
+    {
+      "excel": "DINT-132 sort view",
+      "jira": "CTRC-749",
+      "was_shared": "CTRC-562"
+    },
+    {
+      "excel": "DINT-134 approver info",
+      "jira": "CTRC-750",
+      "was_shared": "CTRC-564"
+    },
+    {
+      "excel": "DINT-133 view mode migration",
+      "jira": "CTRC-751",
+      "was_shared": "CTRC-563"
+    },
+    {
+      "excel": "DINT-131 block prior years",
+      "jira": "CTRC-752",
+      "was_shared": "CTRC-561"
+    },
+    {
+      "excel": "DINT-37 holiday submit weeks",
+      "jira": "CTRC-753",
+      "was_shared": "CTRC-485"
+    },
+    {
+      "excel": "DEF-053 warning icon",
+      "jira": "CTRC-754",
+      "was_shared": "CTRC-309"
+    },
+    {
+      "excel": "IMP-002 CATS log",
+      "jira": "CTRC-755",
+      "was_shared": null
+    }
+  ],
+  "created_earlier_today": [
+    {
+      "excel": "DINT-135 Holiday/PTO",
+      "jira": "CTRC-747"
+    },
+    {
+      "excel": "DINT-198 blank period",
+      "jira": "CTRC-748"
+    },
+    {
+      "excel": "DINT-258",
+      "jira": "CTRC-744"
+    },
+    {
+      "excel": "DINT-259",
+      "jira": "CTRC-746"
+    },
+    {
+      "excel": "DINT-260",
+      "jira": "CTRC-745"
+    }
+  ],
+  "excel_jira_map_fixes": {
+    "DINT-256": "CTRC-741",
+    "DINT-257": "CTRC-740",
+    "DINT-135 utilities Done": "CTRC-565",
+    "DINT-135 Holiday To-Do": "CTRC-747",
+    "DINT-198 popup To-Do": "CTRC-435",
+    "DINT-198 blank Done": "CTRC-748",
+    "DINT-37 holiday weeks Done": "CTRC-753",
+    "DINT-37 submitted status": "CTRC-485",
+    "DEF-053 warning icon": "CTRC-754",
+    "DEF-053 SAVE DRAFT": "CTRC-309",
+    "DINT-131 block years": "CTRC-752",
+    "DINT-131 remove type code": "CTRC-561",
+    "DINT-132 sort view": "CTRC-749",
+    "DINT-132 migration": "CTRC-562",
+    "DINT-133 view mode": "CTRC-751",
+    "DINT-133 partial submit": "CTRC-563",
+    "DINT-134 approver info": "CTRC-750",
+    "DINT-134 sergio area": "CTRC-564",
+    "IMP-002": "CTRC-755"
+  },
+  "notes": [
+    "All open actionable statuses already matched Excel before this run",
+    "Split Done-duplicate Excel rows that shared one Jira key into new Done tickets",
+    "ON-HOLD/STOP not touched; DELETE without Jira key skipped",
+    "SCI-31/SCI-32 not in this workspace"
+  ]
+}
