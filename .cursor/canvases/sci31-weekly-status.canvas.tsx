@@ -273,8 +273,9 @@ function rowToneFor(bucket: Bucket): "success" | "warning" | "info" | "neutral" 
   return "info";
 }
 
-function dueLabel(due: string | null): string {
+function dueLabel(due: string | null, bucket?: Bucket): string {
   if (!due) return "—";
+  if (bucket === "Done") return due;
   const asOf = new Date(`${AS_OF}T12:00:00Z`);
   const d = new Date(`${due}T12:00:00Z`);
   const days = Math.round((d.getTime() - asOf.getTime()) / 86400000);
@@ -299,7 +300,7 @@ export default function Sci31WeeklyStatus() {
     </Pill>,
     s.priority,
     s.assignee,
-    dueLabel(s.duedate),
+    dueLabel(s.duedate, s.bucket),
   ]);
 
   const tones = ordered.map((s) => rowToneFor(s.bucket));
