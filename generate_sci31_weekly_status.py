@@ -68,16 +68,23 @@ def badge(bucket: str) -> str:
 
 
 def attention_html(issues: list[dict], as_of: date) -> str:
-    parts: list[str] = []
+    overdue: list[str] = []
+    soon: list[str] = []
     for s in issues:
         if s["bucket"] == "Done" or not s.get("duedate"):
             continue
         days = (date.fromisoformat(s["duedate"]) - as_of).days
-        if days <= 7:
-            summary = html.escape((s["summary"] or "")[:48])
-            parts.append(
-                f'<strong>{html.escape(s["key"])}</strong> ({summary}) due {s["duedate"]}'
+        summary = html.escape((s["summary"] or "")[:48])
+        key = html.escape(s["key"])
+        if days < 0:
+            overdue.append(
+                f"<strong>{key}</strong> ({summary}) overdue since {s['duedate']} ({-days}d)"
             )
+        elif days <= 7:
+            soon.append(
+                f"<strong>{key}</strong> ({summary}) due {s['duedate']} ({days}d)"
+            )
+    shared: list[str] = []
     ip_due: dict[str, list[str]] = {}
     for s in issues:
         if s["bucket"] == "In Progress" and s.get("duedate"):
@@ -85,9 +92,10 @@ def attention_html(issues: list[dict], as_of: date) -> str:
     for d, keys in sorted(ip_due.items()):
         if len(keys) >= 3:
             sample = ", ".join(keys[:3])
-            parts.append(
+            shared.append(
                 f"{len(keys)} In Progress stories share due date {d} ({sample}…)."
             )
+    parts = overdue + shared + soon
     if not parts:
         return ""
     items = "".join(f"<li>{p}</li>" for p in parts[:8])
@@ -95,6 +103,7 @@ def attention_html(issues: list[dict], as_of: date) -> str:
         '<div class="warn"><div class="warn-title">Attention</div>'
         f"<ul>{items}</ul></div>"
     )
+
 
 
 def render_html(data: dict) -> str:

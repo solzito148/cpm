@@ -1,15 +1,15 @@
 {
-  "as_of": "2026-08-06",
-  "as_of_display": "2026-08-06",
+  "as_of": "2026-08-27",
+  "as_of_display": "2026-08-27",
   "epic": "SCI-31",
   "epic_summary": "Cashflow Monitor",
   "epic_url": "https://aes-digital.atlassian.net/browse/SCI-31",
   "jql": "parent = SCI-31 ORDER BY status ASC, priority DESC, key ASC",
-  "total": 19,
+  "total": 20,
   "counts": {
     "Done": 4,
     "In Progress": 6,
-    "To Do": 9
+    "To Do": 10
   },
   "issues": [
     {
@@ -217,8 +217,22 @@
       "priority": "Low",
       "assignee": "Pablo Bianco",
       "type": "Story",
-      "updated": "2026-07-31T17:57:52.205-0500",
+      "updated": "2026-08-11T08:36:04.020-0500",
       "duedate": "2026-08-21",
+      "labels": [],
+      "bucket": "To Do"
+    },
+    {
+      "key": "SCI-81",
+      "url": "https://aes-digital.atlassian.net/browse/SCI-81",
+      "summary": "US#17 - FM Integration",
+      "status": "To Do",
+      "statusCategory": "To Do",
+      "priority": "Low",
+      "assignee": "Pablo Bianco",
+      "type": "Story",
+      "updated": "2026-08-11T08:30:13.682-0500",
+      "duedate": null,
       "labels": [],
       "bucket": "To Do"
     },

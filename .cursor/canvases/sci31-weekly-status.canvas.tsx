@@ -20,10 +20,10 @@ import {
 /**
  * SCI-31 weekly status board — Cashflow 2.0 / Cashflow Monitor
  * Live Jira children of SCI-31 only (no SCI-32).
- * Generated: 2026-08-06
+ * Generated: 2026-08-27
  */
 
-const AS_OF = "2026-08-06";
+const AS_OF = "2026-08-27";
 const EPIC = {
   key: "SCI-31",
   summary: "Cashflow Monitor",
@@ -60,7 +60,7 @@ const STORIES: Story[] = [
   {
     key: "SCI-35",
     url: "https://aes-digital.atlassian.net/browse/SCI-35",
-    summary: "US#6 - Architecture Design v.2.0",
+    summary: "US#6  - Architecture Design v.2.0",
     status: "In Progress",
     bucket: "In Progress",
     priority: "Low",
@@ -212,9 +212,20 @@ const STORIES: Story[] = [
     duedate: "2026-08-21",
   },
   {
+    key: "SCI-81",
+    url: "https://aes-digital.atlassian.net/browse/SCI-81",
+    summary: "US#17 - FM Integration",
+    status: "To Do",
+    bucket: "To Do",
+    priority: "Low",
+    assignee: "Pablo Bianco",
+    type: "Story",
+    duedate: null,
+  },
+  {
     key: "SCI-33",
     url: "https://aes-digital.atlassian.net/browse/SCI-33",
-    summary: "US#3 - Architecture Design",
+    summary: "US#3  - Architecture Design",
     status: "Done",
     bucket: "Done",
     priority: "Low",
@@ -254,7 +265,7 @@ const STORIES: Story[] = [
     assignee: "Pablo Bianco",
     type: "Story",
     duedate: "2026-06-26",
-  },
+  }
 ];
 
 const DONE = STORIES.filter((s) => s.bucket === "Done").length;
@@ -338,10 +349,8 @@ export default function Sci31WeeklyStatus() {
         ]}
       />
 
-      <Callout tone="warning" title="Due soon">
-        SCI-66 (Navigation List → Detail) is due 2026-08-07. Six In Progress
-        stories share due date 2026-08-28. Assignee for all stories: Pablo
-        Bianco.
+      <Callout tone="warning" title="Due soon / overdue">
+        SCI-66 (US#11 - Navigation from List View --> Deta) overdue since 2026-08-07 (20d). SCI-67 (US#12 - Implementation of Monthly Forecast) overdue since 2026-08-21 (6d). SCI-76 (US#12 - Update Project Monitors, KPI, Crea) overdue since 2026-08-21 (6d). 6 In Progress stories share due date 2026-08-28 (SCI-34, SCI-35, SCI-38…). Assignee: Pablo Bianco.
       </Callout>
 
       <Divider />

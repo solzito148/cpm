@@ -140,21 +140,27 @@ def load_data(path: Path) -> dict:
 
 
 def attention_lines(issues: list[dict], as_of: date) -> list[str]:
-    lines: list[str] = []
+    overdue: list[str] = []
+    soon: list[str] = []
     for s in issues:
         if s["bucket"] == "Done" or not s.get("duedate"):
             continue
         days = (date.fromisoformat(s["duedate"]) - as_of).days
-        if days <= 7:
-            lines.append(f'{s["key"]} — {s["summary"][:55]} due {s["duedate"]}')
+        label = f'{s["key"]} — {s["summary"][:50]}'
+        if days < 0:
+            overdue.append(f"{label} overdue since {s['duedate']} ({-days}d)")
+        elif days <= 7:
+            soon.append(f"{label} due {s['duedate']} ({days}d)")
+    shared: list[str] = []
     ip_due: dict[str, list[str]] = {}
     for s in issues:
         if s["bucket"] == "In Progress" and s.get("duedate"):
             ip_due.setdefault(s["duedate"], []).append(s["key"])
     for d, keys in sorted(ip_due.items()):
         if len(keys) >= 3:
-            lines.append(f"{len(keys)} In Progress stories share due date {d}")
-    return lines[:4]
+            shared.append(f"{len(keys)} In Progress stories share due date {d}")
+    return (overdue + shared + soon)[:5]
+
 
 
 def add_header(slide, as_of: str, page_label: str | None = None):
